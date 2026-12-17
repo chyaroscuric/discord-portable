@@ -14,11 +14,7 @@ import (
 	"github.com/portapps/portapps/v3/pkg/files"
 	"github.com/portapps/portapps/v3/pkg/log"
 	"github.com/portapps/portapps/v3/pkg/registry"
-	"github.com/portapps/portapps/v3/pkg/shortcut"
 )
-
-//go:embed res/Discord.lnk
-var defaultShortcut []byte
 
 //go:embed res/pinned_update.json
 var pinnedUpdate []byte
@@ -121,31 +117,6 @@ func main() {
 	if err != nil {
 		log.Error().Err(err).Msg("Cannot write pinned_update.json")
 	}
-
-	// Copy default shortcut
-	shortcutPath := filepath.Join(files.StartMenuPath(), "Discord Portable.lnk")
-	err = os.WriteFile(shortcutPath, defaultShortcut, 0644)
-	if err != nil {
-		log.Error().Err(err).Msg("Cannot write default shortcut")
-	}
-
-	// Update default shortcut
-	err = shortcut.Create(shortcut.Shortcut{
-		ShortcutPath:     shortcutPath,
-		TargetPath:       app.Process,
-		Arguments:        shortcut.Property{Clear: true},
-		Description:      shortcut.Property{Value: "Discord Portable by Portapps"},
-		IconLocation:     shortcut.Property{Value: app.Process},
-		WorkingDirectory: shortcut.Property{Value: app.AppPath},
-	})
-	if err != nil {
-		log.Error().Err(err).Msg("Cannot create shortcut")
-	}
-	defer func() {
-		if err := os.Remove(shortcutPath); err != nil {
-			log.Error().Err(err).Msg("Cannot remove shortcut")
-		}
-	}()
 
 	defer app.Close()
 	app.Launch(os.Args[1:])
